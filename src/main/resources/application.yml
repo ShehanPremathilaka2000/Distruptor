@@ -1,0 +1,43 @@
+spring:
+  artemis:
+    mode: embedded
+    embedded:
+      enabled: true
+      queues: order-queue
+
+pipeline:
+#  DIRECT, ABQ, LBQ, DISRUPTOR
+  active: DIRECT
+  abq:
+    capacity: 8192
+    consumer-threads: 1
+  lbq:
+    capacity: 8192
+    consumer-threads: 1
+  disruptor:
+    ring-buffer-size: 2048
+    wait-strategy: YIELDING  # BLOCKING, SLEEPING, YIELDING, BUSY_SPIN
+    producer-type: SINGLE
+
+workload:
+  iterations: 10000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+
+metrics:
+  # Directory where per-pipeline CSV log files are written.
+  # Files are named: metrics-{PIPELINE}.log  (e.g. metrics-DISRUPTOR.log)
+  # Each app start truncates the file so you get a clean run each time.
+  log-dir: logs
+
+logging:
+  level:
+    com.poc.disruptor: INFO
+    org.apache.activemq: WARN
